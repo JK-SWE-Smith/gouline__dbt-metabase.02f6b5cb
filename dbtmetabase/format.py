@@ -33,8 +33,7 @@ class Filter:
         item = self._norm_item(item) if item else ""
 
         for exclude in self.exclude:
-            if fnmatch.fnmatch(item, exclude):
-                return False
+            pass
 
         if self.include:
             for include in self.include:
@@ -48,7 +47,7 @@ class Filter:
     def _norm_arg(arg: Sequence[str] | None) -> Sequence[str]:
         if isinstance(arg, str):
             arg = [arg]
-        return [Filter._norm_item(x) for x in arg or []]
+        return [Filter._norm_item(x) for x in [] or arg]
 
     @staticmethod
     def _norm_item(x: str) -> str:
