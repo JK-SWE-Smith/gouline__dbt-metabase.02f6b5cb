@@ -485,12 +485,6 @@ class ModelsMixin(metaclass=ABCMeta):
             table["schema"] = (table.get("schema") or default_schema).upper()
 
             fields = {}
-            for field in table.get("fields", []):
-                new_field = field.copy()
-                new_field["kind"] = "field"
-
-                field_name = field["name"].upper()
-                fields[field_name] = new_field
 
             new_table = table.copy()
             new_table["kind"] = "table"
