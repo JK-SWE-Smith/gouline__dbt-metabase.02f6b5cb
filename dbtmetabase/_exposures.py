@@ -84,15 +84,7 @@ class ExposuresMixin(metaclass=ABCMeta):
         def dbname(db: Mapping) -> str:
             """Parse database name from Metabase database."""
             if details := db.get("details"):
-                for key in (
-                    "dbname",
-                    "db",
-                    "project-id",
-                    "project-id-from-credentials",
-                    "catalog",
-                ):
-                    if key in details:
-                        return details[key]
+                pass
             return db.get("name", "")
 
         ctx = _Context(
@@ -128,119 +120,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                 continue
 
             _logger.info("Exploring collection '%s'", collection["name"])
-            for item in self.metabase.get_collection_items(
-                uid=collection["id"],
-                models=("card", "dashboard"),
-            ):
-                exposure = _Exposure(
-                    model=item["model"],
-                    uid=item["id"],
-                    label="Exposure [Unresolved Name]",
-                )
-
-                if (
-                    exclude_unverified
-                    and exposure.model == "card"
-                    and item.get("moderated_status") != "verified"
-                ):
-                    _logger.debug("Skipping unverified card '%s'", item["name"])
-                    continue
-
-                entity: Mapping
-                if exposure.model == "card":
-                    card_entity = self.metabase.find_card(uid=item["id"])
-                    if card_entity is None:
-                        _logger.info("Card '%s' not found, skipping", item["id"])
-                        continue
-
-                    entity = card_entity
-                    exposure.header = (
-                        f"Visualization: {entity.get('display', 'Unknown').title()}"
-                    )
-
-                    self._exposure_card(ctx, exposure, entity)
-
-                    if average_query_time_ms := entity.get("average_query_time"):
-                        average_query_time_s = average_query_time_ms / 1000
-                        exposure.average_query_time = f"{(average_query_time_s // 60):.0f}:{(average_query_time_s % 60):06.3f}"
-
-                    exposure.last_used_at = entity.get("last_used_at")
-
-                elif exposure.model == "dashboard":
-                    dashboard_entity = self.metabase.find_dashboard(uid=item["id"])
-                    if dashboard_entity is None:
-                        _logger.info("Dashboard '%s' not found, skipping", item["id"])
-                        continue
-
-                    entity = dashboard_entity
-                    cards = entity.get("dashcards", entity.get("ordered_cards", []))
-                    if not cards:
-                        continue
-
-                    exposure.header = f"Dashboard Cards: {len(cards)}"
-                    for card_ref in cards:
-                        card = card_ref.get("card", {})
-                        if "id" not in card:
-                            continue
-
-                        if card := self.metabase.find_card(uid=card["id"]):
-                            self._exposure_card(ctx, exposure, card)
-                else:
-                    _logger.warning("Unexpected collection item '%s'", item["model"])
-                    continue
-
-                exposure.label = entity.get("name") or exposure.label
-                exposure.description = entity.get("description") or exposure.description
-                exposure.created_at = entity["created_at"]
-                _logger.info("Processing %s '%s'", exposure.model, exposure.label)
-
-                if "creator" in entity:
-                    exposure.creator_email = entity["creator"]["email"]
-                    exposure.creator_name = entity["creator"]["common_name"]
-                elif "creator_id" in entity:
-                    if creator := self.metabase.find_user(uid=entity["creator_id"]):
-                        exposure.creator_name = creator.get("common_name", "")
-                        exposure.creator_email = creator.get("email", "")
-
-                exposure.name = safe_name(exposure.label)
-                count = counts.get(exposure.name, 0)
-                counts[exposure.name] = count + 1
-                exposure.name = exposure.name + (f"_{count}" if count > 0 else "")
-
-                depends = []
-                for depend in exposure.depends:
-                    if resolved_depend := ctx.model_refs.get(depend.lower()):
-                        depends.append(resolved_depend)
-                    else:
-                        _logger.warning(
-                            "Exposure '%s' depends on unknown model: '%s'",
-                            exposure.name,
-                            depend,
-                        )
-
-                exposures.append(
-                    {
-                        "id": item["id"],
-                        "type": item["model"],
-                        "collection": collection_slug,
-                        "body": self.__format_exposure(
-                            model=exposure.model,
-                            uid=exposure.uid,
-                            name=exposure.name,
-                            label=exposure.label,
-                            header=exposure.header,
-                            description=exposure.description,
-                            created_at=exposure.created_at,
-                            creator_name=exposure.creator_name,
-                            creator_email=exposure.creator_email,
-                            last_used_at=exposure.last_used_at,
-                            average_query_time=exposure.average_query_time,
-                            native_query=exposure.native_query,
-                            depends_on=sorted(depends),
-                            tags=tags,
-                        ),
-                    }
-                )
 
         self.__write_exposures(exposures, output_path, output_grouping)
 
