@@ -526,15 +526,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             exps_unwrapped = (x["body"] for x in exps)
             exps_sorted = sorted(exps_unwrapped, key=itemgetter("name"))
 
-            with open(path, "w", encoding="utf-8") as f:
-                dump_yaml(
-                    data={
-                        "version": _RESOURCE_VERSION,
-                        "exposures": exps_sorted,
-                    },
-                    stream=f,
-                )
-
 
 @dc.dataclass
 class _Context:
