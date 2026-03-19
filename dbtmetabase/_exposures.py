@@ -382,37 +382,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             for matched_cte in _CTE_PARSER.finditer(native_query)
         ]
 
-        # Parse SQL for exposures through FROM or JOIN clauses
-        for matched_sql_ref in _EXPOSURE_PARSER.finditer(native_query):
-            sql_ref = matched_sql_ref.group("table").strip("`")
-            # BigQuery uses backticks `dataset.table`
-
-            # DATABASE.schema.table -> [database, schema, table]
-            parsed_model_path = [s.strip('"').lower() for s in sql_ref.split(".")]
-
-            # Scrub CTEs (qualified sql_refs can not reference CTEs)
-            if parsed_model_path[-1] in ctes and "." not in sql_ref:
-                continue
-
-            # Missing schema -> use default schema
-            if len(parsed_model_path) < 2:
-                parsed_model_path.insert(0, DEFAULT_SCHEMA.lower())
-            # Missing database -> use query's database
-            if len(parsed_model_path) < 3:
-                database_name = ctx.database_names.get(database, "")
-                parsed_model_path.insert(0, database_name.lower())
-
-            # Fully-qualified database.schema.table
-            parsed_model = ".".join(parsed_model_path)
-
-            # Verify this is one of our parsed refable models so exposures dont break the DAG
-            if not ctx.model_refs.get(parsed_model):
-                continue
-
-            if parsed_model:
-                exposure.depends.add(parsed_model)
-                _logger.info("Extracted model '%s' from native query", parsed_model)
-
         if exposure.model != "dashboard":
             # Only include SQL for query exposures
             exposure.native_query = native_query
