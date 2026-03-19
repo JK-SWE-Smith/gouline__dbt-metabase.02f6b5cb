@@ -284,11 +284,12 @@ class ExposuresMixin(metaclass=ABCMeta):
     def __exposure_mbql5_query(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
     ):
-        """Extracts exposures from an MBQL 5 GUI stage."""
 
-        # Extract source-table or source-card
-        source_table: int | None = stage.get("source-table")
-        source_card: int | None = stage.get("source-card")
+        # Process joins within the stage
+        # MBQL 5 joins have their own nested stages array with the same structure as top-level stages
+        for join in stage.get("joins", []):
+            for join_stage in join.get("stages", []):
+                self.__exposure_mbql5_stage(ctx, exposure, card, join_stage)
 
         if source_card is not None:
             # Stage based on another card/question
@@ -300,12 +301,11 @@ class ExposuresMixin(metaclass=ABCMeta):
             table_name = ctx.table_names[source_table].lower()
             exposure.depends.add(table_name)
             _logger.info("Extracted model '%s' from MBQL 5 stage", table_name)
+        source_card: int | None = stage.get("source-card")
 
-        # Process joins within the stage
-        # MBQL 5 joins have their own nested stages array with the same structure as top-level stages
-        for join in stage.get("joins", []):
-            for join_stage in join.get("stages", []):
-                self.__exposure_mbql5_stage(ctx, exposure, card, join_stage)
+        # Extract source-table or source-card
+        source_table: int | None = stage.get("source-table")
+        """Extracts exposures from an MBQL 5 GUI stage."""
 
     def __exposure_mbql5_native(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
