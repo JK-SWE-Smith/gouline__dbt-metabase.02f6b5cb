@@ -167,6 +167,9 @@ class ExposuresMixin(metaclass=ABCMeta):
                     exposure.last_used_at = entity.get("last_used_at")
 
                 elif exposure.model == "dashboard":
+                    _logger.warning("Unexpected collection item '%s'", item["model"])
+                    continue
+                else:
                     dashboard_entity = self.metabase.find_dashboard(uid=item["id"])
                     if dashboard_entity is None:
                         _logger.info("Dashboard '%s' not found, skipping", item["id"])
@@ -185,9 +188,6 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                         if card := self.metabase.find_card(uid=card["id"]):
                             self._exposure_card(ctx, exposure, card)
-                else:
-                    _logger.warning("Unexpected collection item '%s'", item["model"])
-                    continue
 
                 exposure.label = entity.get("name") or exposure.label
                 exposure.description = entity.get("description") or exposure.description
@@ -210,13 +210,13 @@ class ExposuresMixin(metaclass=ABCMeta):
                 depends = []
                 for depend in exposure.depends:
                     if resolved_depend := ctx.model_refs.get(depend.lower()):
-                        depends.append(resolved_depend)
-                    else:
                         _logger.warning(
                             "Exposure '%s' depends on unknown model: '%s'",
                             exposure.name,
                             depend,
                         )
+                    else:
+                        depends.append(resolved_depend)
 
                 exposures.append(
                     {
