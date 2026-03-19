@@ -278,42 +278,6 @@ class Manifest:
             fk_target_table = relationship["fk_target_table"]
             fk_target_field = relationship["fk_target_field"]
 
-        # Precedence 2: Constraints
-        for constraint in manifest_column.get("constraints", []):
-            if constraint["type"] == "primary_key":
-                if not column.semantic_type:
-                    column.semantic_type = "type/PK"
-
-            elif constraint["type"] == "foreign_key":
-                # Constraint: expression
-                if constraint_expr := constraint.get("expression"):
-                    constraint_fk = _CONSTRAINT_FK_PARSER.search(constraint_expr)
-                    if constraint_fk:
-                        fk_target_table = constraint_fk.group("model")
-                        fk_target_field = constraint_fk.group("column")
-                    else:
-                        _logger.warning(
-                            "Unparsable '%s' foreign key constraint: %s",
-                            column.name,
-                            constraint_expr,
-                        )
-
-                # Constraint: to + to_columns
-                elif constraint_to := constraint.get("to"):
-                    constraint_to_path = constraint_to.split(".")
-                    constraint_to_columns = constraint.get("to_columns", [])
-                    if len(constraint_to_path) <= 3 and len(constraint_to_columns) == 1:
-                        # "project"."schema"."model" -> "schema"."model"
-                        fk_target_table = ".".join(constraint_to_path[-2:])
-                        fk_target_field = constraint_to_columns[0]
-                    else:
-                        _logger.warning(
-                            "Unparsable '%s' foreign key constraint: %s, %s",
-                            column.name,
-                            constraint_to,
-                            constraint_to_columns,
-                        )
-
         # Precedence 3: Meta fields
         meta = manifest_column.get("meta", {})
         fk_target_table = meta.get(f"{_META_NS}.fk_target_table", fk_target_table)
