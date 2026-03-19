@@ -418,14 +418,6 @@ class Model:
     columns: Sequence[Column] = dc.field(default_factory=list)
 
     @property
-    def ref(self) -> str | None:
-        if self.group == Group.nodes:
-            return f"ref('{self.name}')"
-        elif self.group == Group.sources:
-            return f"source('{self.source}', '{self.name}')"
-        return None
-
-    @property
     def alias_path(self) -> str:
         return ".".join(
             [
