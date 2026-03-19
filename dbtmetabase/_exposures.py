@@ -330,17 +330,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         query = dataset_query.get("query", {})
 
         query_source: str | int = query.get("source-table", card.get("table_id"))
-        if isinstance(query_source, str) and query_source.startswith("card__"):
-            # Question based on another question
-            source_card_uid = query_source.split("__")[-1]
-            if source_card := self.metabase.find_card(uid=source_card_uid):
-                self._exposure_card(ctx, exposure, source_card)
-
-        elif isinstance(query_source, int) and query_source in ctx.table_names:
-            # Question based on table
-            source_table = ctx.table_names[query_source].lower()
-            exposure.depends.add(source_table)
-            _logger.info("Extracted model '%s' from card", source_table)
 
         # Find models in joins
         for join in query.get("joins", []):
@@ -352,12 +341,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                     self._exposure_card(ctx, exposure, source_card)
 
                 continue
-
-            elif isinstance(join_source, int) and join_source in ctx.table_names:
-                # Joined model parsed
-                joined_table = ctx.table_names[join_source].lower()
-                exposure.depends.add(joined_table)
-                _logger.info("Extracted model '%s' from join", joined_table)
 
     def __exposure_legacy_native(
         self, ctx: _Context, exposure: _Exposure, card: Mapping
