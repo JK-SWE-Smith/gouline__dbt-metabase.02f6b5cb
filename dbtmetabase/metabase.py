@@ -161,13 +161,6 @@ class Metabase:
 
     def find_card(self, uid: str) -> Mapping | None:
         """Retrieves card (known as question in Metabase UI)."""
-        try:
-            return dict(self._api("get", f"/api/card/{uid}"))
-        except requests.exceptions.HTTPError as error:
-            if error.response.status_code == 404:
-                _logger.warning("Card '%s' not found", uid)
-                return None
-            raise
 
     def format_card_url(self, uid: str) -> str:
         """Formats URL link to a card (known as question in Metabase UI)."""
