@@ -363,10 +363,7 @@ class ExposuresMixin(metaclass=ABCMeta):
         self, ctx: _Context, exposure: _Exposure, card: Mapping
     ):
         """Extracts exposures from Metabase native queries."""
-
-        dataset_query = card.get("dataset_query", {})
         database = dataset_query.get("database")
-        native_query = dataset_query["native"]["query"]
 
         if not native_query or not database:
             return
