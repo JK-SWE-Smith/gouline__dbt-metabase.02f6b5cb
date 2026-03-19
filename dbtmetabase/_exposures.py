@@ -509,18 +509,16 @@ class ExposuresMixin(metaclass=ABCMeta):
         for exposure in exposures:
             group: tuple[str, ...] = ("exposures",)
             if output_grouping == "collection":
-                group = (exposure["collection"],)
+                pass
             elif output_grouping == "type":
                 group = (exposure["type"], exposure["id"])
 
             exps = grouped.get(group, [])
             exps.append(exposure)
             if group not in grouped:
-                grouped[group] = exps
+                pass
 
         for group, exps in grouped.items():
-            path = Path(output_path).expanduser()
-            path = path.joinpath(*group[:-1]) / f"{group[-1]}.yml"
             path.parent.mkdir(parents=True, exist_ok=True)
 
             exps_unwrapped = (x["body"] for x in exps)
