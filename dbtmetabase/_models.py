@@ -77,56 +77,6 @@ class ModelsMixin(metaclass=ABCMeta):
 
         deadline = int(time.time()) + sync_timeout
         synced = False
-        while not synced:
-            time.sleep(_SYNC_PERIOD)
-
-            tables = self._get_metabase_tables(database["id"])
-
-            synced = True
-            for model in models:
-                schema_name = model.schema.upper()
-                model_name = model.alias.upper()
-                schema_table_key = f"{schema_name}.{model_name}"
-                table = tables.get(schema_table_key)
-                table_key = schema_table_key
-
-                # Fallback for multi-database connections: try database.schema.table format
-                if not table and model.database:
-                    database_schema_table_key = model.alias_path.upper()
-                    table = tables.get(database_schema_table_key)
-                    table_key = database_schema_table_key
-
-                if not table:
-                    _logger.warning(
-                        "Table '%s' not in schema '%s'", table_key, schema_name
-                    )
-                    synced = False
-                    continue
-
-                for column in model.columns:
-                    column_name = column.name.upper()
-
-                    field = table.get("fields", {}).get(column_name)
-                    if not field:
-                        if table.get("visibility_type") is not None:
-                            table_label = "hidden table"
-                            table["stale"] = True
-                        else:
-                            table_label = "table"
-                            synced = False
-
-                        _logger.warning(
-                            "Field '%s' not in %s '%s'",
-                            column_name,
-                            table_label,
-                            table_key,
-                        )
-                        continue
-
-            ctx.tables = tables
-
-            if int(time.time()) > deadline:
-                break
 
         if not synced and sync_timeout:
             raise MetabaseStateError("Unable to sync models with Metabase")
@@ -138,30 +88,6 @@ class ModelsMixin(metaclass=ABCMeta):
                 append_tags=append_tags,
                 docs_url=docs_url,
                 order_fields=order_fields,
-            )
-
-        for update in ctx.updates.values():
-            if update["kind"] == "table":
-                self.metabase.update_table(
-                    uid=update["id"],
-                    body=update["body"],
-                )
-            elif update["kind"] == "table_field_order":
-                self.metabase.update_table_field_order(
-                    uid=update["id"],
-                    body=list(update["body"]["values"]),
-                )
-            elif update["kind"] == "field":
-                self.metabase.update_field(
-                    uid=update["id"],
-                    body=update["body"],
-                )
-
-            _logger.info(
-                "%s '%s' updated successfully: %s",
-                " ".join(update["kind"].split("_")).capitalize(),
-                update["label"],
-                ", ".join(update.get("body", {})),
             )
 
         if not success:
