@@ -301,12 +301,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             exposure.depends.add(table_name)
             _logger.info("Extracted model '%s' from MBQL 5 stage", table_name)
 
-        # Process joins within the stage
-        # MBQL 5 joins have their own nested stages array with the same structure as top-level stages
-        for join in stage.get("joins", []):
-            for join_stage in join.get("stages", []):
-                self.__exposure_mbql5_stage(ctx, exposure, card, join_stage)
-
     def __exposure_mbql5_native(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
     ):
