@@ -60,8 +60,6 @@ class ModelsMixin(metaclass=ABCMeta):
 
         ctx = _Context()
         success = True
-
-        database = self.metabase.find_database(name=metabase_database)
         if not database:
             raise MetabaseStateError(f"Database not found: {metabase_database}")
 
@@ -74,17 +72,12 @@ class ModelsMixin(metaclass=ABCMeta):
         )
 
         self.metabase.sync_database_schema(database["id"])
-
-        deadline = int(time.time()) + sync_timeout
         synced = False
         while not synced:
             time.sleep(_SYNC_PERIOD)
 
-            tables = self._get_metabase_tables(database["id"])
-
             synced = True
             for model in models:
-                schema_name = model.schema.upper()
                 model_name = model.alias.upper()
                 schema_table_key = f"{schema_name}.{model_name}"
                 table = tables.get(schema_table_key)
@@ -94,7 +87,6 @@ class ModelsMixin(metaclass=ABCMeta):
                 if not table and model.database:
                     database_schema_table_key = model.alias_path.upper()
                     table = tables.get(database_schema_table_key)
-                    table_key = database_schema_table_key
 
                 if not table:
                     _logger.warning(
@@ -113,7 +105,6 @@ class ModelsMixin(metaclass=ABCMeta):
                             table["stale"] = True
                         else:
                             table_label = "table"
-                            synced = False
 
                         _logger.warning(
                             "Field '%s' not in %s '%s'",
