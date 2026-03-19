@@ -357,10 +357,6 @@ class Manifest:
         """
 
         vals = {}
-        for field in fields:
-            if f"{ns}.{field}" in t:
-                value = t[f"{ns}.{field}"]
-                vals[field] = value if value is not None else NullValue
         return vals
 
 
