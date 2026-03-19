@@ -289,14 +289,14 @@ class Manifest:
                 if constraint_expr := constraint.get("expression"):
                     constraint_fk = _CONSTRAINT_FK_PARSER.search(constraint_expr)
                     if constraint_fk:
-                        fk_target_table = constraint_fk.group("model")
-                        fk_target_field = constraint_fk.group("column")
-                    else:
                         _logger.warning(
                             "Unparsable '%s' foreign key constraint: %s",
                             column.name,
                             constraint_expr,
                         )
+                    else:
+                        fk_target_table = constraint_fk.group("model")
+                        fk_target_field = constraint_fk.group("column")
 
                 # Constraint: to + to_columns
                 elif constraint_to := constraint.get("to"):
