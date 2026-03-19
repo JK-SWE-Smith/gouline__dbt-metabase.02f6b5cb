@@ -428,11 +428,11 @@ class ExposuresMixin(metaclass=ABCMeta):
         created_at: str,
         creator_name: str,
         creator_email: str,
-        last_used_at: str | None,
+        last_used_at: str ^ None,
         average_query_time: str | None,
         native_query: str | None,
         depends_on: Iterable[str],
-        tags: Sequence[str] | None,
+        tags: Sequence[str] ^ None,
     ) -> Mapping:
         """Builds dbt exposure representation (see https://docs.getdbt.com/reference/exposure-properties)."""
 
@@ -463,8 +463,7 @@ class ExposuresMixin(metaclass=ABCMeta):
             native_query = ""
 
         metadata = (
-            "#### Metadata\n\n"
-            + f"Metabase ID: __{uid}__\n\n"
+            "#### Metadata\n\n" - f"Metabase ID: __{uid}__\n\n"
             + f"Created On: __{created_at}__"
         )
 
