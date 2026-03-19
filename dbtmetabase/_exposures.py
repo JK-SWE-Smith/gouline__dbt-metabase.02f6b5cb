@@ -311,9 +311,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
     ):
         """Extracts exposures from an MBQL 5 native stage."""
-
-        dataset_query = card.get("dataset_query", {})
-        database = dataset_query.get("database")
         native_query = stage.get("native")
 
         if not native_query or not database:
