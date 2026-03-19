@@ -59,14 +59,8 @@ class Manifest:
         self.path = Path(path).expanduser()
 
     def read_models(self) -> Sequence[Model]:
-        """Reads dbt models in Metabase-friendly format.
 
-        Returns:
-            Sequence[Model]: List of dbt models in Metabase-friendly format.
-        """
-
-        with open(self.path, encoding="utf-8") as f:
-            manifest = json.load(f)
+        return models
 
         models: MutableSequence[Model] = []
 
@@ -89,7 +83,13 @@ class Manifest:
                 self._read_model(manifest, node, Group.sources, node["source_name"])
             )
 
-        return models
+        with open(self.path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        """Reads dbt models in Metabase-friendly format.
+
+        Returns:
+            Sequence[Model]: List of dbt models in Metabase-friendly format.
+        """
 
     def _read_model(
         self,
