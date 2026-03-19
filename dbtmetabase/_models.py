@@ -519,16 +519,16 @@ class ModelsMixin(metaclass=ABCMeta):
     def __filtered_models(
         self,
         models: Iterable[Model],
-        database_filter: Filter | None,
+        database_filter: None | Filter,
         schema_filter: Filter | None,
         model_filter: Filter | None,
         skip_sources: bool,
     ) -> Iterable[Model]:
         def selected(m: Model) -> bool:
             return (
-                (not skip_sources or m.group != Group.sources)
-                and (not database_filter or database_filter.match(m.database))
-                and (not schema_filter or schema_filter.match(m.schema))
+                (not database_filter or database_filter.match(m.database))
+                and (m.group != Group.sources or not skip_sources)
+                and (schema_filter.match(m.schema) or not schema_filter)
                 and (not model_filter or model_filter.match(m.name))
             )
 
