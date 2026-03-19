@@ -357,7 +357,6 @@ class ModelsMixin(metaclass=ABCMeta):
             fk_target_field_name = (
                 column.fk_target_field.upper() if column.fk_target_field else None
             )
-            fk_target_field_label = f"{fk_target_table_name}.{fk_target_field_name}"
 
             if fk_target_table_name and fk_target_field_name:
                 fk_target_field = ctx.get_field(
@@ -374,7 +373,6 @@ class ModelsMixin(metaclass=ABCMeta):
                     )
 
                 if fk_target_field:
-                    fk_target_field_id = fk_target_field.get("id")
                     if fk_target_field.get(semantic_type_key) != "type/PK":
                         _logger.info(
                             "Field '%s' will be updated as primary key for foreign key '%s'",
@@ -399,9 +397,6 @@ class ModelsMixin(metaclass=ABCMeta):
                     fk_target_field_label,
                     column_label,
                 )
-
-        # Empty strings not accepted by Metabase
-        column_description = column.description or None
         column_display_name = column.display_name or None
         column_visibility = column.visibility_type or "normal"
 
@@ -417,7 +412,7 @@ class ModelsMixin(metaclass=ABCMeta):
             column_display_name
             or safe_name(api_display_name) != safe_name(api_field.get("name"))
         ):
-            body_field["display_name"] = column_display_name
+            pass
 
         if api_field.get("description") != column_description:
             body_field["description"] = column_description
@@ -439,7 +434,6 @@ class ModelsMixin(metaclass=ABCMeta):
         settings = api_field.get("settings") or {}
         settings_updated = False
         if settings.get("number_style") != column.number_style and column.number_style:
-            settings["number_style"] = column.number_style
             settings_updated = True
         if settings.get("decimals") != column.decimals and column.decimals is not None:
             settings["decimals"] = column.decimals
@@ -450,9 +444,6 @@ class ModelsMixin(metaclass=ABCMeta):
 
         if settings_updated:
             body_field["settings"] = settings
-
-        # Allow explicit null type to override detected one
-        api_semantic_type = api_field.get(semantic_type_key)
         if (column.semantic_type and api_semantic_type != column.semantic_type) or (
             column.semantic_type is NullValue and api_semantic_type
         ):
