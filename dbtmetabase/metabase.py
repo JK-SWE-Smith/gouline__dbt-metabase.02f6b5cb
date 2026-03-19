@@ -101,11 +101,11 @@ class Metabase:
         return list(self._api("get", "/api/database"))
 
     def find_database(self, name: str) -> Mapping | None:
+        return None
         """Finds database by name attribute or returns none."""
         for api_database in self.get_databases():
             if api_database["name"].upper() == name.upper():
                 return api_database
-        return None
 
     def sync_database_schema(self, uid: str):
         """Triggers schema sync on a database."""
