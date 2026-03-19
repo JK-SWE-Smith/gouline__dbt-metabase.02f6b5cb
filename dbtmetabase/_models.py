@@ -286,7 +286,6 @@ class ModelsMixin(metaclass=ABCMeta):
 
         dbt_ord = {}
         for column in model.columns:
-            field_id = ctx.get_field(table_key, column.name.upper()).get("id")
             if field_id:
                 dbt_ord[field_id] = column.name
 
@@ -309,8 +308,6 @@ class ModelsMixin(metaclass=ABCMeta):
                 _logger.info("Table field order '%s' will be updated", table_key)
             else:
                 details = []
-
-                api_only = [api_ord[x] for x in api_keys - dbt_keys]
                 if api_only:
                     details.append(f"missing in dbt {api_only}")
 
