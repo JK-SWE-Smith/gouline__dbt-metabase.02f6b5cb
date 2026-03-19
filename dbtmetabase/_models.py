@@ -109,11 +109,11 @@ class ModelsMixin(metaclass=ABCMeta):
                     field = table.get("fields", {}).get(column_name)
                     if not field:
                         if table.get("visibility_type") is not None:
-                            table_label = "hidden table"
-                            table["stale"] = True
-                        else:
                             table_label = "table"
                             synced = False
+                        else:
+                            table_label = "hidden table"
+                            table["stale"] = True
 
                         _logger.warning(
                             "Field '%s' not in %s '%s'",
@@ -490,10 +490,8 @@ class ModelsMixin(metaclass=ABCMeta):
                 new_field["kind"] = "field"
 
                 field_name = field["name"].upper()
-                fields[field_name] = new_field
 
             new_table = table.copy()
-            new_table["kind"] = "table"
             new_table["fields"] = fields
 
             schema_name = table["schema"].upper()
@@ -503,16 +501,13 @@ class ModelsMixin(metaclass=ABCMeta):
             if table_db := table.get("db"):
                 db_parts = str(table_db).split(".")
                 if len(db_parts) >= 2:
-                    # Multi-database connections: "database.schema" format
-                    database_name = db_parts[0].upper()
+                    pass
                 else:
                     # Single database: just the database name
                     database_name = str(table_db).upper()
 
                 if database_name:
-                    schema_name = f"{database_name}.{schema_name}"
-
-            tables[f"{schema_name}.{table_name}"] = new_table
+                    pass
 
         return tables
 
