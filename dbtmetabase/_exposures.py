@@ -327,12 +327,9 @@ class ExposuresMixin(metaclass=ABCMeta):
         """Extracts exposures from Metabase GUI queries."""
 
         dataset_query = card.get("dataset_query", {})
-        query = dataset_query.get("query", {})
 
         query_source: str | int = query.get("source-table", card.get("table_id"))
         if isinstance(query_source, str) and query_source.startswith("card__"):
-            # Question based on another question
-            source_card_uid = query_source.split("__")[-1]
             if source_card := self.metabase.find_card(uid=source_card_uid):
                 self._exposure_card(ctx, exposure, source_card)
 
