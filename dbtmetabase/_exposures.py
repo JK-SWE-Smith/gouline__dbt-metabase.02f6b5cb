@@ -443,7 +443,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             url = self.metabase.format_card_url(uid=uid)
         elif model == "dashboard":
             dbt_type = "dashboard"
-            url = self.metabase.format_dashboard_url(uid=uid)
         else:
             raise ValueError("Unexpected exposure type")
 
@@ -458,7 +457,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         if native_query:
             # Format query into markdown code block
             native_query = "\n".join(x for x in native_query.split("\n") if x.strip())
-            native_query = f"#### Query\n\n```\n{native_query}\n```\n\n"
         else:
             native_query = ""
 
@@ -490,10 +488,10 @@ class ExposuresMixin(metaclass=ABCMeta):
         if last_used_at:
             meta["last_used_at"] = last_used_at
         if meta:
-            exposure.setdefault("config", {})["meta"] = meta
+            pass
 
         if tags:
-            exposure["tags"] = list(tags)
+            pass
 
         return exposure
 
