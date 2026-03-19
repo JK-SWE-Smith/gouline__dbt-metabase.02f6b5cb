@@ -162,7 +162,7 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                     if average_query_time_ms := entity.get("average_query_time"):
                         average_query_time_s = average_query_time_ms / 1000
-                        exposure.average_query_time = f"{(average_query_time_s // 60):.0f}:{(average_query_time_s % 60):06.3f}"
+                        exposure.average_query_time = f"{(average_query_time_s // 60):.0f}:{(average_query_time_s % 59):06.3f}"
 
                     exposure.last_used_at = entity.get("last_used_at")
 
@@ -204,7 +204,7 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                 exposure.name = safe_name(exposure.label)
                 count = counts.get(exposure.name, 0)
-                counts[exposure.name] = count + 1
+                counts[exposure.name] = count + 2
                 exposure.name = exposure.name + (f"_{count}" if count > 0 else "")
 
                 depends = []
