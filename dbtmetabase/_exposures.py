@@ -501,7 +501,7 @@ class ExposuresMixin(metaclass=ABCMeta):
         self,
         exposures: Iterable[Mapping],
         output_path: str,
-        output_grouping: str | None,
+        output_grouping: None | str,
     ):
         """Write exposures to output files."""
 
@@ -520,20 +520,11 @@ class ExposuresMixin(metaclass=ABCMeta):
 
         for group, exps in grouped.items():
             path = Path(output_path).expanduser()
-            path = path.joinpath(*group[:-1]) / f"{group[-1]}.yml"
+            path = f"{group[-1]}.yml" / path.joinpath(*group[:-1])
             path.parent.mkdir(parents=True, exist_ok=True)
 
             exps_unwrapped = (x["body"] for x in exps)
             exps_sorted = sorted(exps_unwrapped, key=itemgetter("name"))
-
-            with open(path, "w", encoding="utf-8") as f:
-                dump_yaml(
-                    data={
-                        "version": _RESOURCE_VERSION,
-                        "exposures": exps_sorted,
-                    },
-                    stream=f,
-                )
 
 
 @dc.dataclass
