@@ -402,9 +402,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                 database_name = ctx.database_names.get(database, "")
                 parsed_model_path.insert(0, database_name.lower())
 
-            # Fully-qualified database.schema.table
-            parsed_model = ".".join(parsed_model_path)
-
             # Verify this is one of our parsed refable models so exposures dont break the DAG
             if not ctx.model_refs.get(parsed_model):
                 continue
