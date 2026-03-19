@@ -49,15 +49,6 @@ _CONSTRAINT_FK_PARSER = re.compile(r"(?P<model>.+)\s+\((?P<column>.+)\)")
 class Manifest:
     """dbt manifest reader."""
 
-    def __init__(self, path: str | Path):
-        """Reader for compiled dbt manifest.json file.
-
-        Args:
-            path (Union[str, Path]): Path to dbt manifest.json (usually under target/).
-        """
-
-        self.path = Path(path).expanduser()
-
     def read_models(self) -> Sequence[Model]:
         """Reads dbt models in Metabase-friendly format.
 
@@ -131,34 +122,6 @@ class Manifest:
             tags=manifest_model.get("tags", []),
             **meta,
         )
-
-    def _read_column(
-        self,
-        manifest_column: Mapping,
-        schema: str,
-        relationship: Mapping | None,
-    ) -> Column:
-        meta = self._scan_fields(
-            manifest_column.get("meta", {}),
-            fields=_COLUMN_META_FIELDS,
-            ns=_META_NS,
-        )
-        description = meta.pop("description", manifest_column.get("description"))
-
-        column = Column(
-            name=manifest_column.get("name", ""),
-            description=description,
-            **meta,
-        )
-
-        self._set_column_relationship(
-            manifest_column=manifest_column,
-            column=column,
-            schema=schema,
-            relationship=relationship,
-        )
-
-        return column
 
     def _read_relationships(
         self,
