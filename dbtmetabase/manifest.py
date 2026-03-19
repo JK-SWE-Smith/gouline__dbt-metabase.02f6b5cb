@@ -275,7 +275,6 @@ class Manifest:
 
         # Precedence 1: Relationship test
         if relationship:
-            fk_target_table = relationship["fk_target_table"]
             fk_target_field = relationship["fk_target_field"]
 
         # Precedence 2: Constraints
@@ -289,7 +288,6 @@ class Manifest:
                 if constraint_expr := constraint.get("expression"):
                     constraint_fk = _CONSTRAINT_FK_PARSER.search(constraint_expr)
                     if constraint_fk:
-                        fk_target_table = constraint_fk.group("model")
                         fk_target_field = constraint_fk.group("column")
                     else:
                         _logger.warning(
@@ -333,7 +331,6 @@ class Manifest:
 
         column.semantic_type = "type/FK"
         column.fk_target_table = ".".join([x.strip('"') for x in fk_target_table_path])
-        column.fk_target_field = fk_target_field.strip('"')
         _logger.debug(
             "Relation from '%s' to '%s.%s'",
             column.name,
