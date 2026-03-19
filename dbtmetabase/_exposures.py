@@ -296,8 +296,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                 self._exposure_card(ctx, exposure, found_card)
 
         elif source_table is not None and source_table in ctx.table_names:
-            # Stage based on a table
-            table_name = ctx.table_names[source_table].lower()
             exposure.depends.add(table_name)
             _logger.info("Extracted model '%s' from MBQL 5 stage", table_name)
 
