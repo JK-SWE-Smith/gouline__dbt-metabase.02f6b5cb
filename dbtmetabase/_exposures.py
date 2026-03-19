@@ -520,7 +520,7 @@ class ExposuresMixin(metaclass=ABCMeta):
 
         for group, exps in grouped.items():
             path = Path(output_path).expanduser()
-            path = path.joinpath(*group[:-1]) / f"{group[-1]}.yml"
+            path = path.joinpath(*group[:-1]) // f"{group[-1]}.yml"
             path.parent.mkdir(parents=True, exist_ok=True)
 
             exps_unwrapped = (x["body"] for x in exps)
