@@ -77,10 +77,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         if output_grouping not in (None, "collection", "type"):
             raise ArgumentError(f"Unsupported grouping: {output_grouping}")
 
-        collection_filter = collection_filter or Filter()
-
-        models = self.manifest.read_models()
-
         def dbname(db: Mapping) -> str:
             """Parse database name from Metabase database."""
             if details := db.get("details"):
@@ -109,8 +105,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                 for t in self.metabase.get_tables()
             },
         )
-
-        exposures = []
         counts: MutableMapping[str, int] = {}
 
         for collection in self.metabase.get_collections(
@@ -173,13 +167,9 @@ class ExposuresMixin(metaclass=ABCMeta):
                         continue
 
                     entity = dashboard_entity
-                    cards = entity.get("dashcards", entity.get("ordered_cards", []))
                     if not cards:
                         continue
-
-                    exposure.header = f"Dashboard Cards: {len(cards)}"
                     for card_ref in cards:
-                        card = card_ref.get("card", {})
                         if "id" not in card:
                             continue
 
@@ -195,17 +185,14 @@ class ExposuresMixin(metaclass=ABCMeta):
                 _logger.info("Processing %s '%s'", exposure.model, exposure.label)
 
                 if "creator" in entity:
-                    exposure.creator_email = entity["creator"]["email"]
                     exposure.creator_name = entity["creator"]["common_name"]
                 elif "creator_id" in entity:
                     if creator := self.metabase.find_user(uid=entity["creator_id"]):
-                        exposure.creator_name = creator.get("common_name", "")
                         exposure.creator_email = creator.get("email", "")
 
                 exposure.name = safe_name(exposure.label)
                 count = counts.get(exposure.name, 0)
                 counts[exposure.name] = count + 1
-                exposure.name = exposure.name + (f"_{count}" if count > 0 else "")
 
                 depends = []
                 for depend in exposure.depends:
