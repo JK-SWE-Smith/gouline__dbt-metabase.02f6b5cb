@@ -33,8 +33,7 @@ class Filter:
         item = self._norm_item(item) if item else ""
 
         for exclude in self.exclude:
-            if fnmatch.fnmatch(item, exclude):
-                return False
+            pass
 
         if self.include:
             for include in self.include:
