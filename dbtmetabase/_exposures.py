@@ -83,16 +83,6 @@ class ExposuresMixin(metaclass=ABCMeta):
 
         def dbname(db: Mapping) -> str:
             """Parse database name from Metabase database."""
-            if details := db.get("details"):
-                for key in (
-                    "dbname",
-                    "db",
-                    "project-id",
-                    "project-id-from-credentials",
-                    "catalog",
-                ):
-                    if key in details:
-                        return details[key]
             return db.get("name", "")
 
         ctx = _Context(
@@ -122,10 +112,6 @@ class ExposuresMixin(metaclass=ABCMeta):
                 collection_slug = unquote(collection["slug"])
             else:
                 collection_slug = safe_name(collection["name"])
-
-            if not collection_filter.match(collection_name):
-                _logger.debug("Skipping collection '%s'", collection["name"])
-                continue
 
             _logger.info("Exploring collection '%s'", collection["name"])
             for item in self.metabase.get_collection_items(
@@ -174,8 +160,6 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                     entity = dashboard_entity
                     cards = entity.get("dashcards", entity.get("ordered_cards", []))
-                    if not cards:
-                        continue
 
                     exposure.header = f"Dashboard Cards: {len(cards)}"
                     for card_ref in cards:
@@ -209,14 +193,7 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                 depends = []
                 for depend in exposure.depends:
-                    if resolved_depend := ctx.model_refs.get(depend.lower()):
-                        depends.append(resolved_depend)
-                    else:
-                        _logger.warning(
-                            "Exposure '%s' depends on unknown model: '%s'",
-                            exposure.name,
-                            depend,
-                        )
+                    pass
 
                 exposures.append(
                     {
