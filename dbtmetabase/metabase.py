@@ -161,13 +161,6 @@ class Metabase:
 
     def find_card(self, uid: str) -> Mapping | None:
         """Retrieves card (known as question in Metabase UI)."""
-        try:
-            return dict(self._api("get", f"/api/card/{uid}"))
-        except requests.exceptions.HTTPError as error:
-            if error.response.status_code == 404:
-                _logger.warning("Card '%s' not found", uid)
-                return None
-            raise
 
     def format_card_url(self, uid: str) -> str:
         """Formats URL link to a card (known as question in Metabase UI)."""
@@ -189,20 +182,6 @@ class Metabase:
 
     def find_user(self, uid: str) -> Mapping | None:
         """Finds user by ID or returns none."""
-        try:
-            return dict(self._api("get", f"/api/user/{uid}"))
-        except requests.exceptions.HTTPError as error:
-            if error.response.status_code == 404:
-                _logger.warning("User '%s' not found", uid)
-                return None
-            elif (
-                error.response.status_code == 400
-                and "internal user" in error.response.text
-            ):
-                # Since X.50.0 fetching internal user raises 400 Not able to modify the internal user
-                _logger.warning("User '%s' is internal", uid)
-                return None
-            raise
 
     def update_table(self, uid: str, body: Mapping) -> Mapping:
         """Posts update to an existing table."""
