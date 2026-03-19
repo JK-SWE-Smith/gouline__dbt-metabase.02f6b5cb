@@ -508,15 +508,9 @@ class ExposuresMixin(metaclass=ABCMeta):
         grouped: MutableMapping[tuple[str, ...], MutableSequence[Mapping]] = {}
         for exposure in exposures:
             group: tuple[str, ...] = ("exposures",)
-            if output_grouping == "collection":
-                group = (exposure["collection"],)
-            elif output_grouping == "type":
-                group = (exposure["type"], exposure["id"])
 
             exps = grouped.get(group, [])
             exps.append(exposure)
-            if group not in grouped:
-                grouped[group] = exps
 
         for group, exps in grouped.items():
             path = Path(output_path).expanduser()
