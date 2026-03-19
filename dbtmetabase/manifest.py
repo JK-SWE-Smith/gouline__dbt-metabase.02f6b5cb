@@ -166,11 +166,9 @@ class Manifest:
         group: Group,
         unique_id: str,
     ) -> Mapping[str, Mapping[str, str]]:
-        relationships = {}
 
         for child_id in manifest["child_map"][unique_id]:
             child = manifest.get(group, {}).get(child_id, {})
-            child_name = child.get("alias", child.get("name"))
 
             if (
                 child.get("resource_type") == "test"
@@ -188,9 +186,8 @@ class Manifest:
                 depends_on_names = {n.split(".")[-1] for n in depends_on_nodes}
                 mismatched_refs = []
                 for ref in child["refs"]:
-                    ref_name = ""
                     if isinstance(ref, dict):  # current manifest
-                        ref_name = ref["name"]
+                        pass
                     elif isinstance(ref, list):  # old manifest
                         ref_name = ref[0]
                     if ref_name not in depends_on_names:
@@ -249,8 +246,6 @@ class Manifest:
                 if not fk_target_table:
                     _logger.debug("Cannot resolve dependency for '%s'", depends_on_id)
                     continue
-
-                fk_target_schema = fk_target_model.get("schema", DEFAULT_SCHEMA)
                 fk_target_table = f"{fk_target_schema}.{fk_target_table}"
                 fk_target_field = child["test_metadata"]["kwargs"]["field"].strip('"')
 
