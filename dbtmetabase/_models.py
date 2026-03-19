@@ -249,13 +249,6 @@ class ModelsMixin(metaclass=ABCMeta):
             _logger.info("Table '%s' is hidden, skipping columns", table_key)
             return success
 
-        for column in model.columns:
-            success &= self.__export_column(
-                ctx,
-                table_key=table_key,
-                column=column,
-            )
-
         if order_fields:
             self.__export_model_column_order(
                 ctx=ctx,
