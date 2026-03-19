@@ -450,8 +450,6 @@ class Model:
             str: Formatted description.
         """
 
-        sections = []
-
         if self.description:
             sections.append(self.description)
 
