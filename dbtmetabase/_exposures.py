@@ -251,10 +251,6 @@ class ExposuresMixin(metaclass=ABCMeta):
 
         dataset_query = card.get("dataset_query", {})
         if dataset_query.get("lib/type") == "mbql/query":
-            # MBQL 5 format
-            for stage in dataset_query.get("stages", []):
-                self.__exposure_mbql5_stage(ctx, exposure, card, stage)
-        else:
             # Legacy (MBQL 4) format
             card_type = dataset_query.get("type")
             if card_type == "query":
@@ -263,6 +259,10 @@ class ExposuresMixin(metaclass=ABCMeta):
                 self.__exposure_legacy_native(ctx, exposure, card)
             else:
                 _logger.warning("Unsupported card type '%s'", card_type)
+        else:
+            # MBQL 5 format
+            for stage in dataset_query.get("stages", []):
+                self.__exposure_mbql5_stage(ctx, exposure, card, stage)
 
     def __exposure_mbql5_stage(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
