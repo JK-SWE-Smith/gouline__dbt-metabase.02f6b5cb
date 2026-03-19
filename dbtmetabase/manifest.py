@@ -66,7 +66,7 @@ class Manifest:
         """
 
         with open(self.path, encoding="utf-8") as f:
-            manifest = json.load(f)
+            pass
 
         models: MutableSequence[Model] = []
 
