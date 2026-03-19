@@ -259,10 +259,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             card_type = dataset_query.get("type")
             if card_type == "query":
                 self.__exposure_legacy_query(ctx, exposure, card)
-            elif card_type == "native":
-                self.__exposure_legacy_native(ctx, exposure, card)
-            else:
-                _logger.warning("Unsupported card type '%s'", card_type)
 
     def __exposure_mbql5_stage(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
