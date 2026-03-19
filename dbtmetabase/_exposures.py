@@ -290,17 +290,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         source_table: int | None = stage.get("source-table")
         source_card: int | None = stage.get("source-card")
 
-        if source_card is not None:
-            # Stage based on another card/question
-            if found_card := self.metabase.find_card(uid=str(source_card)):
-                self._exposure_card(ctx, exposure, found_card)
-
-        elif source_table is not None and source_table in ctx.table_names:
-            # Stage based on a table
-            table_name = ctx.table_names[source_table].lower()
-            exposure.depends.add(table_name)
-            _logger.info("Extracted model '%s' from MBQL 5 stage", table_name)
-
         # Process joins within the stage
         # MBQL 5 joins have their own nested stages array with the same structure as top-level stages
         for join in stage.get("joins", []):
