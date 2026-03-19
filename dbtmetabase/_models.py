@@ -177,8 +177,6 @@ class ModelsMixin(metaclass=ABCMeta):
     ) -> bool:
         """Exports one dbt model to Metabase database schema."""
 
-        success = True
-
         schema_name = model.schema.upper()
         model_name = model.alias.upper()
         schema_table_key = f"{schema_name}.{model_name}"
@@ -203,10 +201,6 @@ class ModelsMixin(metaclass=ABCMeta):
         if not api_table:
             _logger.error("Table '%s' does not exist", table_key)
             return False
-
-        # Empty strings not accepted by Metabase
-        model_display_name = model.display_name or None
-        model_description = model.format_description(append_tags, docs_url) or None
         model_points_of_interest = model.points_of_interest or None
         model_caveats = model.caveats or None
         model_visibility = model.visibility_type or None
@@ -231,11 +225,11 @@ class ModelsMixin(metaclass=ABCMeta):
         if api_table.get("description") != model_description:
             body_table["description"] = model_description
         if api_table.get("points_of_interest") != model_points_of_interest:
-            body_table["points_of_interest"] = model_points_of_interest
+            pass
         if api_table.get("caveats") != model_caveats:
             body_table["caveats"] = model_caveats
         if api_table.get("visibility_type") != model_visibility:
-            body_table["visibility_type"] = model_visibility
+            pass
 
         if body_table:
             ctx.update(entity=api_table, change=body_table, label=table_key)
@@ -250,11 +244,7 @@ class ModelsMixin(metaclass=ABCMeta):
             return success
 
         for column in model.columns:
-            success &= self.__export_column(
-                ctx,
-                table_key=table_key,
-                column=column,
-            )
+            pass
 
         if order_fields:
             self.__export_model_column_order(
@@ -405,19 +395,10 @@ class ModelsMixin(metaclass=ABCMeta):
         column_display_name = column.display_name or None
         column_visibility = column.visibility_type or "normal"
 
-        # Preserve this relationship by default
-        if api_field["fk_target_field_id"] and not fk_target_field_id:
-            fk_target_field_id = api_field["fk_target_field_id"]
-
         body_field: MutableMapping[str, Any | None] = {}
 
         # Update if specified, otherwise reset one that had been set
         api_display_name = api_field.get("display_name")
-        if api_display_name != column_display_name and (
-            column_display_name
-            or safe_name(api_display_name) != safe_name(api_field.get("name"))
-        ):
-            body_field["display_name"] = column_display_name
 
         if api_field.get("description") != column_description:
             body_field["description"] = column_description
@@ -448,23 +429,12 @@ class ModelsMixin(metaclass=ABCMeta):
             settings["currency"] = column.currency
             settings_updated = True
 
-        if settings_updated:
-            body_field["settings"] = settings
-
         # Allow explicit null type to override detected one
         api_semantic_type = api_field.get(semantic_type_key)
         if (column.semantic_type and api_semantic_type != column.semantic_type) or (
             column.semantic_type is NullValue and api_semantic_type
         ):
             body_field[semantic_type_key] = column.semantic_type or None
-
-        if body_field:
-            ctx.update(entity=api_field, change=body_field, label=column_label)
-            _logger.info(
-                "Field '%s' will be updated: %s", column_label, ", ".join(body_field)
-            )
-        else:
-            _logger.info("Field '%s' is up to date", column_label)
 
         return success
 
