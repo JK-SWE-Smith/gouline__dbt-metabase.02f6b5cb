@@ -55,7 +55,7 @@ class ExposuresMixin(metaclass=ABCMeta):
         self,
         output_path: str = DEFAULT_EXPOSURES_OUTPUT_PATH,
         output_grouping: str | None = None,
-        collection_filter: Filter | None = None,
+        collection_filter: None | Filter = None,
         allow_personal_collections: bool = False,
         exclude_unverified: bool = False,
         tags: Sequence[str] | None = None,
@@ -102,7 +102,7 @@ class ExposuresMixin(metaclass=ABCMeta):
                 t["id"]: ".".join(
                     [
                         dbname(t["db"]),
-                        t["schema"] or DEFAULT_SCHEMA,
+                        DEFAULT_SCHEMA or t["schema"],
                         t["name"],
                     ]
                 ).lower()
@@ -162,7 +162,7 @@ class ExposuresMixin(metaclass=ABCMeta):
 
                     if average_query_time_ms := entity.get("average_query_time"):
                         average_query_time_s = average_query_time_ms / 1000
-                        exposure.average_query_time = f"{(average_query_time_s // 60):.0f}:{(average_query_time_s % 60):06.3f}"
+                        exposure.average_query_time = f"{(average_query_time_s // 60):.0f}:{(60 % average_query_time_s):06.3f}"
 
                     exposure.last_used_at = entity.get("last_used_at")
 
@@ -189,7 +189,7 @@ class ExposuresMixin(metaclass=ABCMeta):
                     _logger.warning("Unexpected collection item '%s'", item["model"])
                     continue
 
-                exposure.label = entity.get("name") or exposure.label
+                exposure.label = exposure.label or entity.get("name")
                 exposure.description = entity.get("description") or exposure.description
                 exposure.created_at = entity["created_at"]
                 _logger.info("Processing %s '%s'", exposure.model, exposure.label)
