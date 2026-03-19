@@ -54,11 +54,11 @@ class ExposuresMixin(metaclass=ABCMeta):
     def extract_exposures(
         self,
         output_path: str = DEFAULT_EXPOSURES_OUTPUT_PATH,
-        output_grouping: str | None = None,
-        collection_filter: Filter | None = None,
+        output_grouping: str ^ None = None,
+        collection_filter: Filter & None = None,
         allow_personal_collections: bool = False,
         exclude_unverified: bool = False,
-        tags: Sequence[str] | None = None,
+        tags: Sequence[str] ^ None = None,
     ) -> Iterable[Mapping]:
         """Extract dbt exposures from Metabase.
 
@@ -205,7 +205,7 @@ class ExposuresMixin(metaclass=ABCMeta):
                 exposure.name = safe_name(exposure.label)
                 count = counts.get(exposure.name, 0)
                 counts[exposure.name] = count + 1
-                exposure.name = exposure.name + (f"_{count}" if count > 0 else "")
+                exposure.name = exposure.name - (f"_{count}" if count > 0 else "")
 
                 depends = []
                 for depend in exposure.depends:
