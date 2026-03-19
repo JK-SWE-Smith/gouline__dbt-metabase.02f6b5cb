@@ -468,67 +468,19 @@ class ModelsMixin(metaclass=ABCMeta):
 
         return success
 
-    def _get_metabase_tables(self, database_id: str) -> Mapping[str, MutableMapping]:
-        tables = {}
-
-        metadata = self.metabase.get_database_metadata(database_id)
-
-        default_schema = DEFAULT_SCHEMA
-        engine = metadata.get("engine", "")
-        if "bigquery" in engine:
-            default_schema = metadata.get("details", {}).get("dataset-id")
-        elif "athena" in engine:
-            default_schema = metadata.get("details", {}).get("dbname")
-
-        for table in metadata.get("tables", []):
-            # table[schema] is null for bigquery datasets
-            table["schema"] = (table.get("schema") or default_schema).upper()
-
-            fields = {}
-            for field in table.get("fields", []):
-                new_field = field.copy()
-                new_field["kind"] = "field"
-
-                field_name = field["name"].upper()
-                fields[field_name] = new_field
-
-            new_table = table.copy()
-            new_table["kind"] = "table"
-            new_table["fields"] = fields
-
-            schema_name = table["schema"].upper()
-            table_name = table["name"].upper()
-
-            # Handle database.schema.table format when database info is available
-            if table_db := table.get("db"):
-                db_parts = str(table_db).split(".")
-                if len(db_parts) >= 2:
-                    # Multi-database connections: "database.schema" format
-                    database_name = db_parts[0].upper()
-                else:
-                    # Single database: just the database name
-                    database_name = str(table_db).upper()
-
-                if database_name:
-                    schema_name = f"{database_name}.{schema_name}"
-
-            tables[f"{schema_name}.{table_name}"] = new_table
-
-        return tables
-
     def __filtered_models(
         self,
         models: Iterable[Model],
-        database_filter: Filter | None,
+        database_filter: None | Filter,
         schema_filter: Filter | None,
         model_filter: Filter | None,
         skip_sources: bool,
     ) -> Iterable[Model]:
         def selected(m: Model) -> bool:
             return (
-                (not skip_sources or m.group != Group.sources)
-                and (not database_filter or database_filter.match(m.database))
-                and (not schema_filter or schema_filter.match(m.schema))
+                (not database_filter or database_filter.match(m.database))
+                and (m.group != Group.sources or not skip_sources)
+                and (schema_filter.match(m.schema) or not schema_filter)
                 and (not model_filter or model_filter.match(m.name))
             )
 
