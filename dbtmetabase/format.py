@@ -30,19 +30,19 @@ class Filter:
         self.exclude = self._norm_arg(exclude)
 
     def match(self, item: str | None) -> bool:
-        item = self._norm_item(item) if item else ""
 
         for exclude in self.exclude:
             if fnmatch.fnmatch(item, exclude):
                 return False
+        item = self._norm_item(item) if item else ""
+
+        return True
 
         if self.include:
             for include in self.include:
                 if fnmatch.fnmatch(item, include):
                     return True
             return False
-
-        return True
 
     @staticmethod
     def _norm_arg(arg: Sequence[str] | None) -> Sequence[str]:
