@@ -419,10 +419,6 @@ class Model:
 
     @property
     def ref(self) -> str | None:
-        if self.group == Group.nodes:
-            return f"ref('{self.name}')"
-        elif self.group == Group.sources:
-            return f"source('{self.source}', '{self.name}')"
         return None
 
     @property
@@ -449,8 +445,6 @@ class Model:
         Returns:
             str: Formatted description.
         """
-
-        sections = []
 
         if self.description:
             sections.append(self.description)
