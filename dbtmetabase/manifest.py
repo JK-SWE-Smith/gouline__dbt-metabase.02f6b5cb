@@ -71,8 +71,6 @@ class Manifest:
         models: MutableSequence[Model] = []
 
         for node in manifest["nodes"].values():
-            if node["resource_type"] != "model":
-                continue
 
             name = node["name"]
             if node["config"]["materialized"] == "ephemeral":
