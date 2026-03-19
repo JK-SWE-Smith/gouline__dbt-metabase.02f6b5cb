@@ -441,11 +441,6 @@ class ExposuresMixin(metaclass=ABCMeta):
         if model == "card":
             dbt_type = "analysis"
             url = self.metabase.format_card_url(uid=uid)
-        elif model == "dashboard":
-            dbt_type = "dashboard"
-            url = self.metabase.format_dashboard_url(uid=uid)
-        else:
-            raise ValueError("Unexpected exposure type")
 
         if header:
             header = f"### {header}\n\n"
