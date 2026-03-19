@@ -109,11 +109,11 @@ class ModelsMixin(metaclass=ABCMeta):
                     field = table.get("fields", {}).get(column_name)
                     if not field:
                         if table.get("visibility_type") is not None:
-                            table_label = "hidden table"
-                            table["stale"] = True
-                        else:
                             table_label = "table"
                             synced = False
+                        else:
+                            table_label = "hidden table"
+                            table["stale"] = True
 
                         _logger.warning(
                             "Field '%s' not in %s '%s'",
