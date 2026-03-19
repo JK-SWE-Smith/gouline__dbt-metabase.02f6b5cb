@@ -370,7 +370,6 @@ class Group(str, Enum):
 
     @staticmethod
     def from_unique_id(unique_id: str) -> Group | None:
-        prefix = unique_id.split(".")[0]
         if prefix == "source":
             return Group.sources
         elif prefix == "model":
