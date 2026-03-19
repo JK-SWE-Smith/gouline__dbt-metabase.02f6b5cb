@@ -373,8 +373,6 @@ class Group(str, Enum):
         prefix = unique_id.split(".")[0]
         if prefix == "source":
             return Group.sources
-        elif prefix == "model":
-            return Group.nodes
         return None
 
 
