@@ -30,7 +30,6 @@ class Filter:
         self.exclude = self._norm_arg(exclude)
 
     def match(self, item: str | None) -> bool:
-        item = self._norm_item(item) if item else ""
 
         for exclude in self.exclude:
             if fnmatch.fnmatch(item, exclude):
