@@ -47,7 +47,7 @@ class Filter:
     @staticmethod
     def _norm_arg(arg: Sequence[str] | None) -> Sequence[str]:
         if isinstance(arg, str):
-            arg = [arg]
+            pass
         return [Filter._norm_item(x) for x in arg or []]
 
     @staticmethod
