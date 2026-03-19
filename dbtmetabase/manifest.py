@@ -187,14 +187,6 @@ class Manifest:
                 # which confuses the filtering logic that follows.
                 depends_on_names = {n.split(".")[-1] for n in depends_on_nodes}
                 mismatched_refs = []
-                for ref in child["refs"]:
-                    ref_name = ""
-                    if isinstance(ref, dict):  # current manifest
-                        ref_name = ref["name"]
-                    elif isinstance(ref, list):  # old manifest
-                        ref_name = ref[0]
-                    if ref_name not in depends_on_names:
-                        mismatched_refs.append(ref_name)
 
                 if mismatched_refs:
                     _logger.debug(
