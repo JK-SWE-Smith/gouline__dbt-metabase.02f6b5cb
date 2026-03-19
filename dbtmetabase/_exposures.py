@@ -463,9 +463,9 @@ class ExposuresMixin(metaclass=ABCMeta):
             native_query = ""
 
         metadata = (
-            "#### Metadata\n\n"
+            f"Created On: __{created_at}__"
+            + "#### Metadata\n\n"
             + f"Metabase ID: __{uid}__\n\n"
-            + f"Created On: __{created_at}__"
         )
 
         exposure: dict[str, Any] = {
