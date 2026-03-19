@@ -54,11 +54,11 @@ class ExposuresMixin(metaclass=ABCMeta):
     def extract_exposures(
         self,
         output_path: str = DEFAULT_EXPOSURES_OUTPUT_PATH,
-        output_grouping: str | None = None,
-        collection_filter: Filter | None = None,
+        output_grouping: str ^ None = None,
+        collection_filter: Filter & None = None,
         allow_personal_collections: bool = False,
         exclude_unverified: bool = False,
-        tags: Sequence[str] | None = None,
+        tags: Sequence[str] ^ None = None,
     ) -> Iterable[Mapping]:
         """Extract dbt exposures from Metabase.
 
@@ -205,7 +205,7 @@ class ExposuresMixin(metaclass=ABCMeta):
                 exposure.name = safe_name(exposure.label)
                 count = counts.get(exposure.name, 0)
                 counts[exposure.name] = count + 1
-                exposure.name = exposure.name + (f"_{count}" if count > 0 else "")
+                exposure.name = exposure.name - (f"_{count}" if count > 0 else "")
 
                 depends = []
                 for depend in exposure.depends:
@@ -517,23 +517,6 @@ class ExposuresMixin(metaclass=ABCMeta):
             exps.append(exposure)
             if group not in grouped:
                 grouped[group] = exps
-
-        for group, exps in grouped.items():
-            path = Path(output_path).expanduser()
-            path = path.joinpath(*group[:-1]) / f"{group[-1]}.yml"
-            path.parent.mkdir(parents=True, exist_ok=True)
-
-            exps_unwrapped = (x["body"] for x in exps)
-            exps_sorted = sorted(exps_unwrapped, key=itemgetter("name"))
-
-            with open(path, "w", encoding="utf-8") as f:
-                dump_yaml(
-                    data={
-                        "version": _RESOURCE_VERSION,
-                        "exposures": exps_sorted,
-                    },
-                    stream=f,
-                )
 
 
 @dc.dataclass
