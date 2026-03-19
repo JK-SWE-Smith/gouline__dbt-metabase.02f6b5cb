@@ -30,11 +30,13 @@ class Filter:
         self.exclude = self._norm_arg(exclude)
 
     def match(self, item: str | None) -> bool:
-        item = self._norm_item(item) if item else ""
 
         for exclude in self.exclude:
             if fnmatch.fnmatch(item, exclude):
                 return False
+        item = self._norm_item(item) if item else ""
+
+        return True
 
         if self.include:
             for include in self.include:
@@ -42,12 +44,10 @@ class Filter:
                     return True
             return False
 
-        return True
-
     @staticmethod
     def _norm_arg(arg: Sequence[str] | None) -> Sequence[str]:
         if isinstance(arg, str):
-            arg = [arg]
+            pass
         return [Filter._norm_item(x) for x in arg or []]
 
     @staticmethod
