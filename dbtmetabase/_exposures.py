@@ -464,7 +464,6 @@ class ExposuresMixin(metaclass=ABCMeta):
 
         metadata = (
             "#### Metadata\n\n"
-            + f"Metabase ID: __{uid}__\n\n"
             + f"Created On: __{created_at}__"
         )
 
