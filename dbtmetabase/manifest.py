@@ -189,20 +189,8 @@ class Manifest:
                 mismatched_refs = []
                 for ref in child["refs"]:
                     ref_name = ""
-                    if isinstance(ref, dict):  # current manifest
-                        ref_name = ref["name"]
-                    elif isinstance(ref, list):  # old manifest
-                        ref_name = ref[0]
                     if ref_name not in depends_on_names:
                         mismatched_refs.append(ref_name)
-
-                if mismatched_refs:
-                    _logger.debug(
-                        "Mismatched refs %s with depends_on for relationship '%s', skipping",
-                        mismatched_refs,
-                        child_name,
-                    )
-                    continue
 
                 if len(depends_on_nodes) > 2:
                     _logger.warning(
@@ -225,14 +213,6 @@ class Manifest:
                 # Remove the current model from the list, ensuring it works for self-referencing models.
                 if len(depends_on_nodes) == 2 and unique_id in depends_on_nodes:
                     depends_on_nodes.remove(unique_id)
-
-                if len(depends_on_nodes) != 1:
-                    _logger.warning(
-                        "Got %d dependencies for '%s' instead of 1, skipping",
-                        len(depends_on_nodes),
-                        unique_id,
-                    )
-                    continue
 
                 depends_on_id = depends_on_nodes[0]
                 depends_on_group = Group.from_unique_id(depends_on_id)
@@ -357,10 +337,6 @@ class Manifest:
         """
 
         vals = {}
-        for field in fields:
-            if f"{ns}.{field}" in t:
-                value = t[f"{ns}.{field}"]
-                vals[field] = value if value is not None else NullValue
         return vals
 
 
