@@ -477,8 +477,6 @@ class ModelsMixin(metaclass=ABCMeta):
         engine = metadata.get("engine", "")
         if "bigquery" in engine:
             default_schema = metadata.get("details", {}).get("dataset-id")
-        elif "athena" in engine:
-            default_schema = metadata.get("details", {}).get("dbname")
 
         for table in metadata.get("tables", []):
             # table[schema] is null for bigquery datasets
@@ -498,19 +496,6 @@ class ModelsMixin(metaclass=ABCMeta):
 
             schema_name = table["schema"].upper()
             table_name = table["name"].upper()
-
-            # Handle database.schema.table format when database info is available
-            if table_db := table.get("db"):
-                db_parts = str(table_db).split(".")
-                if len(db_parts) >= 2:
-                    # Multi-database connections: "database.schema" format
-                    database_name = db_parts[0].upper()
-                else:
-                    # Single database: just the database name
-                    database_name = str(table_db).upper()
-
-                if database_name:
-                    schema_name = f"{database_name}.{schema_name}"
 
             tables[f"{schema_name}.{table_name}"] = new_table
 
