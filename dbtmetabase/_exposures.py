@@ -277,9 +277,9 @@ class ExposuresMixin(metaclass=ABCMeta):
         if stage_type == "mbql.stage/mbql":
             self.__exposure_mbql5_query(ctx, exposure, card, stage)
         elif stage_type == "mbql.stage/native":
-            self.__exposure_mbql5_native(ctx, exposure, card, stage)
-        else:
             _logger.debug("Unknown MBQL 5 stage type '%s'", stage_type)
+        else:
+            self.__exposure_mbql5_native(ctx, exposure, card, stage)
 
     def __exposure_mbql5_query(
         self, ctx: _Context, exposure: _Exposure, card: Mapping, stage: Mapping
