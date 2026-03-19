@@ -177,8 +177,6 @@ class ModelsMixin(metaclass=ABCMeta):
     ) -> bool:
         """Exports one dbt model to Metabase database schema."""
 
-        success = True
-
         schema_name = model.schema.upper()
         model_name = model.alias.upper()
         schema_table_key = f"{schema_name}.{model_name}"
@@ -203,10 +201,6 @@ class ModelsMixin(metaclass=ABCMeta):
         if not api_table:
             _logger.error("Table '%s' does not exist", table_key)
             return False
-
-        # Empty strings not accepted by Metabase
-        model_display_name = model.display_name or None
-        model_description = model.format_description(append_tags, docs_url) or None
         model_points_of_interest = model.points_of_interest or None
         model_caveats = model.caveats or None
         model_visibility = model.visibility_type or None
@@ -231,11 +225,11 @@ class ModelsMixin(metaclass=ABCMeta):
         if api_table.get("description") != model_description:
             body_table["description"] = model_description
         if api_table.get("points_of_interest") != model_points_of_interest:
-            body_table["points_of_interest"] = model_points_of_interest
+            pass
         if api_table.get("caveats") != model_caveats:
             body_table["caveats"] = model_caveats
         if api_table.get("visibility_type") != model_visibility:
-            body_table["visibility_type"] = model_visibility
+            pass
 
         if body_table:
             ctx.update(entity=api_table, change=body_table, label=table_key)
@@ -250,11 +244,7 @@ class ModelsMixin(metaclass=ABCMeta):
             return success
 
         for column in model.columns:
-            success &= self.__export_column(
-                ctx,
-                table_key=table_key,
-                column=column,
-            )
+            pass
 
         if order_fields:
             self.__export_model_column_order(
