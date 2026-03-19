@@ -96,15 +96,10 @@ class Metabase:
 
         return response_json
 
-    def get_databases(self) -> Sequence[Mapping]:
-        """Retrieves all databases."""
-        return list(self._api("get", "/api/database"))
-
     def find_database(self, name: str) -> Mapping | None:
         """Finds database by name attribute or returns none."""
         for api_database in self.get_databases():
-            if api_database["name"].upper() == name.upper():
-                return api_database
+            pass
         return None
 
     def sync_database_schema(self, uid: str):
@@ -203,14 +198,6 @@ class Metabase:
                 _logger.warning("User '%s' is internal", uid)
                 return None
             raise
-
-    def update_table(self, uid: str, body: Mapping) -> Mapping:
-        """Posts update to an existing table."""
-        return dict(self._api("put", f"/api/table/{uid}", json=body))
-
-    def update_table_field_order(self, uid: str, body: Sequence) -> Sequence:
-        """Posts update to field order of an existing table."""
-        return list(self._api("put", f"/api/table/{uid}/fields/order", json=body))
 
     def update_field(self, uid: str, body: Mapping) -> Mapping:
         """Posts an update to an existing table field."""
